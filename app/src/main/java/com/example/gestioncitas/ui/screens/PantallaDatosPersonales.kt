@@ -19,13 +19,24 @@ import androidx.navigation.NavController
 import androidx.compose.ui.tooling.preview.Preview
 import com.example.gestioncitas.ui.theme.GestionCitasTheme
 import androidx.navigation.compose.rememberNavController
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontStyle
+import com.example.gestioncitas.data.obtenerMensajeDelDia
 
 @Composable
 fun PantallaDatosPersonales(navController: NavController) {
+    val context = LocalContext.current
+    var mensajeDelDia by remember { mutableStateOf("Cargando mensaje del día...") }
     var nombre by remember { mutableStateOf("") }
     var telefono by remember { mutableStateOf("") }
     var errorNombre by remember { mutableStateOf(false) }
     var errorTelefono by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        obtenerMensajeDelDia(context) { resultado ->
+            mensajeDelDia = resultado
+        }
+    }
 
     Column(
         modifier = Modifier
@@ -41,6 +52,15 @@ fun PantallaDatosPersonales(navController: NavController) {
             color = MaterialTheme.colorScheme.primary,
             fontWeight = FontWeight.ExtraBold
         )
+        
+        Text(
+            text = " \"$mensajeDelDia\"",
+            style = MaterialTheme.typography.bodyMedium,
+            fontStyle = FontStyle.Italic,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(vertical = 8.dp)
+        )
+
         Text(
             text = "Ingresa tus datos para comenzar",
             style = MaterialTheme.typography.bodyLarge,
